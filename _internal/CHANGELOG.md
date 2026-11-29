@@ -10,6 +10,9 @@ All notable changes to claude-code-video-toolkit.
 
 ### Added
 
+- **Cloud sessions (Claude Code on the web) run the whole toolkit**: `scripts/cloud-setup.sh` installs everything from the lockfiles and never fails a session start; `scripts/cloud-chrome.sh` gives Remotion's Chrome the session proxy, which it otherwise skips, so Google Fonts and remote assets no longer hang a render (every template's `remotion.config.ts` reads `REMOTION_CHROME`); `playwright/` uses the image's preinstalled browser. `docs/cloud.md` has the workflow, credentials, what was tested and what is blocked (deploying Modal apps: the Modal CLI's gRPC does not pass the proxy).
+- **`tools/r2.py`**: share a render as a presigned R2 link (private bucket, up to 7 days), sign a fresh link, list and delete objects, and back up or restore a project (`push-project`, `pull-project`), since `projects/` is not in git and a cloud container does not last.
+
 - **A spend receipt from every paid call, not only video jobs**: `voiceover.py`, `redub.py`, Scribe captions, `sixtydb_tts.py`, `music.py`, `sfx.py`, `addmusic.py`, `ideogram4.py` and cloud GPU calls run on their own append a line to `logs/media-spend.log` (provider, units, an estimate where the rate is known), so a working session can report what it spent the way a job does (#273). A wrapper that writes its own receipts sets `MEDIA_SPEND_MANAGED=1` for the tools it runs. By @AsharibAli.
 
 - **`captions.py --joined` for word cues on joined narration**: transcribes each sentence clip on its own and places its words on one timeline from the decoded clip lengths and `--gap-ms`. Whisper on the joined file put a sentence's first word up to 0.9 s early, in the silence before it; a Manim or Remotion cue then missed its word (#274). By @AsharibAli.
@@ -22,6 +25,8 @@ All notable changes to claude-code-video-toolkit.
 - **A brand's house style**: `brands/<name>/copy.md` to read and `copy.json` that `copy_lint.py --brand` enforces (spellings, product names, words it avoids, claims to check). The Digital Samba brand is read again from its site, logo and app: blue, not orange.
 
 ### Fixed
+
+- **A result that fails to download is a failure.** `flux2.py`, `image_edit.py`, `ltx2.py` and `music_gen.py` printed "Saved" and exited 0 when fetching a finished result failed, as a missing output folder was enough to cause; the paid result was then easy to lose. They now report it, return an error and leave the object in R2 with its key, and `download_from_url` creates the folder.
 
 - **Music runs on your own endpoint, since the hosted ACE-Step API was retired**: api.acemusic.ai, the free default, answers HTTP 410 since 2026-11-25, and it is out of the toolkit. `music_gen.py` uses Modal when its endpoint is set, then RunPod, and with neither stops with the setup command. `--cloud acemusic` and the options only it had (`--repaint`, `--continuation`, `--thinking`, `--sample-mode`, `--guidance-scale`, `--infer-method`) are gone. Agent video jobs pick the same endpoint and quote the bed at $0.03: before, a job quoted it at $0.00 and rendered without it. The ACE-Step 1.5 weights are MIT, so commercial use of the music is free and you pay only GPU time; the docs, `/setup`, skills and the site say so.
 
