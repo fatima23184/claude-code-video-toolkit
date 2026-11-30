@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect id="fixed-arm" x="175.0" y="308.9" width="260.0" height="64.0" rx="32.0" transform="rotate(0.0 207.0 340.9)" fill="#F1F5F6"/>
-  <rect id="moving-arm" x="175.0" y="308.9" width="260.0" height="64.0" rx="32.0" transform="rotate(-120.0 207.0 340.9)" fill="#6FD3C9"/>
-  <path id="pivot" d="M 161.0 340.9 A 46.0 46.0 0 1 1 253.0 340.9 A 46.0 46.0 0 1 1 161.0 340.9 Z M 192.0 340.9 A 15.0 15.0 0 1 0 222.0 340.9 A 15.0 15.0 0 1 0 192.0 340.9 Z" fill-rule="evenodd" fill="#F1F5F6"/>
-  <circle id="pulse" cx="271.0" cy="230.0" r="30.0" fill="#FF7759"/>
+  <circle id="head" cx="256.0" cy="118.0" r="46.0" fill="#FF7759"/>
+  <path id="arms" d="M 80.6 197.9 A 236.0 236.0 0 0 0 431.4 197.9 A 26.0 26.0 0 0 0 392.7 163.1 A 184.0 184.0 0 0 1 119.3 163.1 A 26.0 26.0 0 0 0 80.6 197.9 Z" fill="#6FD3C9"/>
+  <rect id="body" x="225.0" y="205.0" width="230.0" height="62.0" rx="31.0" transform="rotate(90.0 256.0 236.0)" fill="#F1F5F6"/>
+  <rect id="base" x="169.0" y="429.0" width="174.0" height="34.0" rx="17.0" transform="rotate(0.0 186.0 446.0)" fill="#F1F5F6"/>
 </svg>
