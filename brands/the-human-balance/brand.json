@@ -1,0 +1,45 @@
+{
+  "name": "The Human Balance",
+  "description": "Physiotherapy, made clear. A bright, calm clinic in daylight: scrub navy is the darkest thing in every frame, teal is the clinic, a small touch of coral marks the electrode, the current or the muscle that fires (never text on white). The mark is a goniometer: a teal arm opened from a navy arm, a coral pulse in the angle.",
+  "version": "1.0.0",
+  "tagline": "Physiotherapy, made clear",
+
+  "colors": {
+    "primary": "#0E7C7B",
+    "primaryLight": "#6FD3C9",
+    "primaryDark": "#0A5E5D",
+    "accent": "#FF7759",
+    "navy": "#1F2B4A",
+    "navyDark": "#141C33",
+    "mint": "#6FD3C9",
+    "coral": "#FF7759",
+    "textDark": "#1F2B4A",
+    "textMedium": "#3A4766",
+    "textLight": "#5B6880",
+    "textOnDark": "#FFFFFF",
+    "textOnDarkMuted": "#B8C2D6",
+    "bgLight": "#F1F5F6",
+    "bgAlt": "#FFFFFF",
+    "bgDark": "#1F2B4A",
+    "bgOverlay": "rgba(20, 28, 51, 0.92)",
+    "divider": "#D9E1E4",
+    "shadow": "rgba(20, 28, 51, 0.16)"
+  },
+
+  "fonts": {
+    "primary": "Nunito, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "display": "Nunito, system-ui, sans-serif",
+    "condensed": "\"Barlow Condensed\", \"Arial Narrow\", sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, monospace"
+  },
+
+  "spacing": { "xs": 8, "sm": 16, "md": 24, "lg": 48, "xl": 80, "xxl": 120 },
+  "borderRadius": { "sm": 8, "md": 16, "lg": 28 },
+  "typography": {
+    "h1": { "size": 96, "weight": 900 },
+    "h2": { "size": 72, "weight": 800 },
+    "h3": { "size": 48, "weight": 800 },
+    "body": { "size": 44, "weight": 600 },
+    "label": { "size": 34, "weight": 800, "letterSpacing": 4 }
+  }
+}
