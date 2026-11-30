@@ -129,6 +129,11 @@ uploads `projects/NAME` as `projects/NAME.tar.gz` (without `node_modules` and re
 kept). `pull-project NAME` restores it and refuses to overwrite an existing folder unless `--force`. A round trip
 was checked file by file with checksums.
 
+A kit (`kits/NAME`, also gitignored) is better kept as one object per file, so an agent can fetch or share a single
+asset: `uv run tools/r2.py push-dir kits/NAME` uploads the folder under the same path (no `node_modules`), skipping
+any file whose object already holds the same SHA-256, and `uv run tools/r2.py pull-dir kits/NAME` brings it back.
+A 275-file kit went up in about six minutes and came back byte for byte.
+
 ## What was tested (2026-11-29)
 
 | Piece | Result |
@@ -145,7 +150,7 @@ was checked file by file with checksums.
 | Modal music (ACE-Step) | works; 40 s for 34 s of music, instrumental |
 | Modal LTX-2 image to video | works; 201 s for 5 s at 1024x576; deployed model is LTX-2.5 |
 | R2 list, upload, presigned GET, range GET, delete; unsigned GET refused | works |
-| `tools/r2.py` share, url, ls, rm, push-project, pull-project | works |
+| `tools/r2.py` share, url, ls, rm, push-project, pull-project, push-dir, pull-dir | works |
 | Modal CLI (`modal deploy`, `modal app list`, `modal_setup.py`) | **blocked** (see below) |
 | Python test suite (455 tests) | 3 failures, which happen on the untouched tree too; 62 skipped; the rest pass |
 | JS tests and template type-checks (CI's) | pass |

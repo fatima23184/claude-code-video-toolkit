@@ -17,10 +17,13 @@ Usage:
     uv run tools/r2.py rm renders/old.mp4
     uv run tools/r2.py push-project sciatica-explainer                  # back up projects/<name> (no node_modules)
     uv run tools/r2.py pull-project sciatica-explainer                  # restore it in a new session
+    uv run tools/r2.py push-dir kits/my-kit                             # a folder as one object per file
+    uv run tools/r2.py pull-dir kits/my-kit                             # and back
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import mimetypes
 import re
@@ -139,6 +142,60 @@ def cmd_push(a) -> dict:
     return {"key": key, "files": len(files), "bytes": size}
 
 
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def cmd_push_dir(a) -> dict:
+    """Upload every file under a folder as its own object (KEY = PREFIX/relative path), so one asset can be
+    fetched or shared alone. A file whose object already holds the same SHA-256 is skipped."""
+    client, bucket = client_or_exit()
+    root = Path(a.dir).resolve()
+    if not root.is_dir():
+        sys.exit(f"no folder {root}")
+    prefix = (a.prefix or str(root.relative_to(find_workspace_root()))).strip("/")
+    files = [p for p in sorted(root.rglob("*")) if p.is_file() and not any(
+        part in SKIP_DIRS for part in p.relative_to(root).parts)]
+    up = same = 0
+    total = 0
+    for p in files:
+        key = f"{prefix}/{p.relative_to(root).as_posix()}"
+        digest = _sha256(p)
+        try:
+            if client.head_object(Bucket=bucket, Key=key).get("Metadata", {}).get("sha256") == digest:
+                same += 1
+                continue
+        except Exception:
+            pass
+        ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+        client.upload_file(str(p), bucket, key, ExtraArgs={"ContentType": ctype, "Metadata": {"sha256": digest}})
+        up += 1
+        total += p.stat().st_size
+    return {"prefix": prefix, "files": len(files), "uploaded": up, "unchanged": same, "uploaded_bytes": total}
+
+
+def cmd_pull_dir(a) -> dict:
+    """Download every object under PREFIX into a folder (default: the same path under the toolkit)."""
+    client, bucket = client_or_exit()
+    prefix = a.prefix.strip("/")
+    dest = Path(a.dest) if a.dest else find_workspace_root() / prefix
+    n = 0
+    for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket, Prefix=prefix + "/"):
+        for o in page.get("Contents", []):
+            rel = o["Key"][len(prefix) + 1:]
+            target = (dest / rel).resolve()
+            if not str(target).startswith(str(dest.resolve())):
+                sys.exit(f"refusing key outside the folder: {o['Key']}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            client.download_file(bucket, o["Key"], str(target))
+            n += 1
+    return {"prefix": prefix, "downloaded": n, "into": str(dest)}
+
+
 def cmd_pull(a) -> dict:
     client, bucket = client_or_exit()
     projects = find_workspace_root() / "projects"
@@ -197,6 +254,16 @@ def main() -> int:
     s.add_argument("name")
     s.add_argument("--force", action="store_true", help="overwrite files in an existing project folder")
     s.set_defaults(fn=cmd_pull)
+
+    s = sub.add_parser("push-dir", help="upload a folder, one object per file, skipping unchanged files")
+    s.add_argument("dir")
+    s.add_argument("--prefix", help="key prefix (default: the folder's path under the toolkit)")
+    s.set_defaults(fn=cmd_push_dir)
+
+    s = sub.add_parser("pull-dir", help="download every object under a prefix into a folder")
+    s.add_argument("prefix")
+    s.add_argument("--dest", help="folder to write into (default: the prefix as a path under the toolkit)")
+    s.set_defaults(fn=cmd_pull_dir)
 
     a = p.parse_args()
     if isinstance(getattr(a, "expires", None), str):
